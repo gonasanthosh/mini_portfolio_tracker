@@ -1,0 +1,37 @@
+<!doctype html>
+<html>
+  <head><meta charset="utf-8"/><title>Mini Portfolio Tracker</title></head>
+  <body>
+    <h1>Mini Portfolio Tracker</h1>
+    <p><a href="/prices">Get JSON prices</a></p>
+    <table border="1" cellpadding="6">
+      <tr><th>Symbol</th><th>Kind</th><th>Latest Price (USD)</th><th>Fetched At</th></tr>
+      {% for row in portfolio %}
+      <tr>
+        <td>{{ row.symbol }}</td>
+        <td>{{ row.kind }}</td>
+        <td>{{ row.latest_price or '—' }}</td>
+        <td>{{ row.fetched_at or '—' }}</td>
+      </tr>
+      {% endfor %}
+    </table>
+    <hr/>
+    <h3>Add symbol</h3>
+    <form id="addForm">
+      <input name="symbol" placeholder="BTC or AAPL" required/>
+      <select name="kind"><option value="crypto">crypto</option><option value="stock">stock</option></select>
+      <button type="submit">Add</button>
+    </form>
+    <script>
+      document.getElementById('addForm').addEventListener('submit', async (e)=>{
+        e.preventDefault();
+        const form = e.target;
+        const body = {symbol: form.symbol.value, kind: form.kind.value};
+        const res = await fetch('/add_symbol', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(body)});
+        const j = await res.json();
+        alert(JSON.stringify(j));
+        location.reload();
+      });
+    </script>
+  </body>
+</html>
